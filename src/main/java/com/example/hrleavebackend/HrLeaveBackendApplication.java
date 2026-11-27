@@ -7,7 +7,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class HrLeaveBackendApplication {
 
 public static void main(String[] args) {
-    System.out.println("quanna 213");
     SpringApplication.run(HrLeaveBackendApplication.class, args);
 }
 

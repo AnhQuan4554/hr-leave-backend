@@ -88,17 +88,27 @@ database=hr_leave
 
 $sql = @"
 CREATE DATABASE IF NOT EXISTS hr_leave CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS hr_leave_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS 'hr_leave_app'@'127.0.0.1' IDENTIFIED BY '$appPassword';
 ALTER USER 'hr_leave_app'@'127.0.0.1' IDENTIFIED BY '$appPassword';
 GRANT ALL PRIVILEGES ON hr_leave.* TO 'hr_leave_app'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON hr_leave_test.* TO 'hr_leave_app'@'127.0.0.1';
 "@
 $sql | & (Join-Path $databaseHome 'bin\mariadb.exe') "--defaults-file=$rootConfig"
 if ($LASTEXITCODE -ne 0) { throw 'Could not create the application database and user.' }
 
+$localProperties = Join-Path $PSScriptRoot 'src\main\resources\application-local.properties'
+$jwtSecret = $null
+if (Test-Path -LiteralPath $localProperties) {
+    $jwtLine = Get-Content -LiteralPath $localProperties | Where-Object { $_ -like 'app.jwt.secret=*' }
+    if ($jwtLine) { $jwtSecret = ($jwtLine -split '=', 2)[1] }
+}
+if (-not $jwtSecret) { $jwtSecret = New-LocalPassword }
 @"
 spring.datasource.url=jdbc:mariadb://127.0.0.1:3307/hr_leave
 spring.datasource.username=hr_leave_app
 spring.datasource.password=$appPassword
 spring.jpa.open-in-view=false
-"@ | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'src\main\resources\application-local.properties') -Encoding ASCII
+app.jwt.secret=$jwtSecret
+"@ | Set-Content -LiteralPath $localProperties -Encoding ASCII
 Write-Host 'Local setup complete. Start the backend with run-local.cmd or Run in IntelliJ (JDK 21).'
