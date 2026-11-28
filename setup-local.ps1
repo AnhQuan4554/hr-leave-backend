@@ -97,7 +97,7 @@ GRANT ALL PRIVILEGES ON hr_leave_test.* TO 'hr_leave_app'@'127.0.0.1';
 $sql | & (Join-Path $databaseHome 'bin\mariadb.exe') "--defaults-file=$rootConfig"
 if ($LASTEXITCODE -ne 0) { throw 'Could not create the application database and user.' }
 
-$localProperties = Join-Path $PSScriptRoot 'src\main\resources\application-local.properties'
+$localProperties = Join-Path $PSScriptRoot 'backend\src\main\resources\application-local.properties'
 $jwtSecret = $null
 if (Test-Path -LiteralPath $localProperties) {
     $jwtLine = Get-Content -LiteralPath $localProperties | Where-Object { $_ -like 'app.jwt.secret=*' }

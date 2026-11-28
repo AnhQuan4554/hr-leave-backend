@@ -2,6 +2,8 @@
 
 Ứng dụng monolith chia package theo nghiệp vụ. Mỗi module giữ Controller → Service → Repository; DTO tách biệt JPA Entity. Giao diện và API giao tiếp bằng JSON, JWT được gửi qua `Authorization: Bearer`.
 
+Git root ở `hr-leave-management/`. Mã Java nằm trong `backend/src/`, Angular trong `frontend/`, tài liệu trong `docs/`. Root `pom.xml` chỉ làm Maven aggregator; dependency Spring Boot thuộc `backend/pom.xml`. Hai ứng dụng vẫn có quy trình chạy/build riêng; chỉ có một lịch sử Git dùng chung. Quy trình branch/commit/CI được mô tả trong `CONTRIBUTING.md` ở gốc.
+
 ```mermaid
 flowchart LR
   UI[Angular pages] --> API[HTTP service và interceptor]

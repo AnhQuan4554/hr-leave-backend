@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý nhân sự và nghỉ phép theo BT02 / SRS v1.0. Bản cơ bản có đủ UC01–UC06: đăng nhập JWT, quản lý phòng ban/nhân sự/tài khoản, tạo đơn, duyệt hoặc từ chối và xem lịch sử theo quyền.
 
-Backend nằm ở thư mục gốc; giao diện Angular nằm trong `frontend/` để chạy và review cùng một repository.
+Đây là monorepo: `backend/` chứa Spring Boot, `frontend/` chứa Angular, `docs/` chứa tài liệu. Một Git repository ở gốc quản lý cả hai; BE và FE có lệnh build và CI riêng. Xem [quy trình Git](CONTRIBUTING.md) để làm việc theo nhánh và commit theo từng phần.
 
 | Thành phần | Công nghệ |
 | --- | --- |
@@ -17,8 +17,8 @@ Backend nằm ở thư mục gốc; giao diện Angular nằm trong `frontend/` 
 Cần có **JDK 21** và **Node.js 24 LTS**. Các script tự chọn JDK 21 trong `JAVA_HOME`, `%USERPROFILE%\.jdks` hoặc thư mục Java thông dụng. Không cần tự cài Maven, MariaDB service hay Angular CLI toàn cục.
 
 ```powershell
-git clone https://github.com/AnhQuan4554/hr-leave-backend.git
-cd hr-leave-backend
+git clone https://github.com/AnhQuan4554/hr-leave-backend.git hr-leave-management
+cd hr-leave-management
 ```
 
 Terminal thứ nhất:
@@ -62,7 +62,7 @@ Luồng demo: Admin tạo phòng ban → tạo nhân sự và gán Manager → t
 
 ## Chạy trong IntelliJ IDEA
 
-1. Mở `pom.xml` và **Reload All Maven Projects** để nạp Spring Boot 3.5.16.
+1. Mở thư mục `hr-leave-management` hoặc `pom.xml` ở gốc. Maven aggregator tự nhận module `backend/`; **Reload All Maven Projects** để nạp Spring Boot 3.5.16. Nếu chỉ làm BE, mở `backend/pom.xml`.
 2. Chọn Project SDK, Run JRE và Maven Runner là **JDK 21**.
 3. Chạy `run-local.cmd` một lần để hoàn tất setup. Những lần sau, nếu vừa khởi động lại máy, khởi động database bằng lệnh bên dưới.
 4. Run `HrLeaveBackendApplication`. Dừng phiên backend ở terminal trước để tránh trùng cổng `8080`.
@@ -80,12 +80,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start-database.ps1
 
 `test-local.cmd` chọn JDK 21, khởi động database và chạy Maven `verify`. Test dùng **`hr_leave_test`**, tách biệt database ứng dụng `hr_leave`. Các thao tác test được rollback; test đồng thời tự dọn dữ liệu do nó tạo.
 
-Kết quả: JAR trong `target/`, bản frontend trong `frontend/dist/hr-leave/browser/`. Có thể dùng `mvnw test` trực tiếp khi `JAVA_HOME` đã trỏ đúng JDK 21 và database đang chạy.
+Kết quả: JAR trong `backend/target/`, bản frontend trong `frontend/dist/hr-leave/browser/`. Có thể chạy `backend/mvnw.cmd -f backend/pom.xml test` tại gốc khi `JAVA_HOME` trỏ đúng JDK 21 và database đang chạy.
+
+Trên GitHub, **Backend CI** chạy Maven verify với MariaDB test riêng; **Frontend CI** cài dependency từ lockfile và build Angular. Hai workflow được lọc theo đường dẫn thay đổi để BE/FE được kiểm tra độc lập. Remote hiện vẫn là repository bạn cung cấp `AnhQuan4554/hr-leave-backend`; tên thư mục local mới là `hr-leave-management`.
 
 ## Cấu hình và dữ liệu local
 
 - `.runtime/`: MariaDB, dữ liệu, log, Maven và npm; được Git bỏ qua.
-- `src/main/resources/application-local.properties`: mật khẩu DB/JWT secret sinh ngẫu nhiên; được Git bỏ qua.
+- `backend/src/main/resources/application-local.properties`: mật khẩu DB/JWT secret sinh ngẫu nhiên; được Git bỏ qua.
 - `.runtime/client-app.ini`: thông tin kết nối cho client SQL.
 - `.runtime/client-root.ini`: tài khoản quản trị của MariaDB riêng này.
 - `setup-local.ps1`: cài hoặc cập nhật cấu hình local mà không xóa dữ liệu hiện có.
@@ -101,7 +103,18 @@ Nếu tự cấp database, cấu hình `SPRING_DATASOURCE_URL`, `SPRING_DATASOUR
 ## Cấu trúc và tài liệu
 
 ```text
-src/main/java/com/example/hrleavebackend/
+hr-leave-management/
+  .git/          một repository, giữ lịch sử BE và FE
+  .github/       CI riêng cho backend và frontend
+  backend/       Spring Boot, Maven Wrapper và source Java
+  frontend/      Angular và package-lock.json
+  docs/          API, kiến trúc, đối chiếu SRS
+  scripts/       công cụ chạy dùng chung
+  pom.xml        Maven aggregator để IDE nhận module backend
+  README.md
+  CONTRIBUTING.md
+
+backend/src/main/java/com/example/hrleavebackend/
   auth/          đăng nhập và cấp JWT
   security/      xác thực, phân quyền và principal hiện tại
   common/        base entity, phân trang, lỗi và exception handler
@@ -110,7 +123,7 @@ src/main/java/com/example/hrleavebackend/
   user/          tài khoản và vai trò
   leave/         đơn nghỉ phép và quy tắc nghiệp vụ
   config/        OpenAPI và seed local
-src/main/resources/db/
+backend/src/main/resources/db/
   migration/     schema do Flyway quản lý
   demo/          dữ liệu phòng ban, nhân sự mẫu
 frontend/src/app/
@@ -123,3 +136,4 @@ scripts/         chọn JDK dùng chung
 - [Kiến trúc, ERD và transaction](docs/ARCHITECTURE.md)
 - [API, phân quyền và mã lỗi](docs/API.md)
 - [Đối chiếu SRS và kiểm thử](docs/ACCEPTANCE.md)
+- [Nhánh, commit và CI trong monorepo](CONTRIBUTING.md)
