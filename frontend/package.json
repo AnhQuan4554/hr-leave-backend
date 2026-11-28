@@ -2,6 +2,7 @@
   "name": "hr-leave-frontend",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "npm@11.19.1",
   "scripts": {
     "start": "ng serve --host 127.0.0.1",
     "build": "ng build"

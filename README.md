@@ -33,7 +33,7 @@ Terminal thứ hai, tại cùng thư mục dự án:
 .\run-frontend.cmd
 ```
 
-Lần đầu cần Internet: backend tải Maven và MariaDB; frontend tải npm riêng cùng dependency trong `package-lock.json`. Bộ tải MariaDB kiểm tra SHA-256, bộ tải npm kiểm tra SHA-512. npm riêng trong `.runtime/` giúp tránh xung đột npm/NVM toàn cục của máy.
+Lần đầu cần Internet: backend tải Maven và MariaDB; frontend tải npm **11.19.1** riêng cùng dependency trong `package-lock.json`. Phiên bản npm được đồng bộ với CI và khai báo trong `frontend/package.json`. Bộ tải MariaDB kiểm tra SHA-256, bộ tải npm kiểm tra SHA-512. npm riêng trong `.runtime/` giúp tránh xung đột npm/NVM toàn cục của máy.
 
 | Địa chỉ | Nội dung |
 | --- | --- |

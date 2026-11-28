@@ -40,6 +40,8 @@ Mở Pull Request vào main, mô tả thay đổi và cách kiểm tra; merge kh
 
 Workflow được lọc theo đường dẫn: thay đổi FE không tự chạy backend CI, và ngược lại. File dùng chung như `.gitignore`/`.gitattributes` chạy cả hai. Có thể chạy thủ công từng workflow trên GitHub Actions.
 
+Khi thay dependency FE, dùng npm 11.19.1 như script setup/CI và commit `package.json` cùng `package-lock.json`. CI dùng `npm ci` để kiểm tra việc cài đúng dependency trên Linux; local dùng cùng phiên bản npm trên Windows.
+
 ## File local
 
 Không commit `.runtime/`, `backend/target/`, `frontend/node_modules/`, `frontend/dist/`, cache IDE hoặc `backend/src/main/resources/application-local.properties`. Chúng chứa dữ liệu, công cụ hoặc cấu hình riêng của máy và đã có trong `.gitignore`.

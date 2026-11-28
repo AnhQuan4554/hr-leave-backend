@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$npmVersion = '11.16.0'
-$toolsDir = Join-Path $PSScriptRoot '.runtime\npm'
+$npmVersion = '11.19.1'
+$toolsDir = Join-Path $PSScriptRoot ".runtime\npm\$npmVersion"
 $npmCli = Join-Path $toolsDir 'package\bin\npm-cli.js'
 $nodeExe = (Get-Command node -ErrorAction Stop).Source
 $nodeVersion = [version]((& $nodeExe --version).TrimStart('v'))
